@@ -38,6 +38,26 @@ std::vector<std::string> Gray(int length) {
   return words;
 }
 
+Strategy WithBrackets(const Strategy& generate) {
+  return [generate](int length) {
+    auto words = generate(length);
+    for (auto& word : words) {
+      word = '[' + word + ']';
+    }
+    return words;
+  };
+}
+
+Strategy WithNumbers(const Strategy& generate) {
+  return [generate](int length) {
+    auto words = generate(length);
+    for (std::size_t i = 0; i < words.size(); ++i) {
+      words[i] = std::to_string(i + 1) + ". " + words[i];
+    }
+    return words;
+  };
+}
+
 void Print(int length, const Strategy& strategy) {
   for (const auto& word : strategy(length)) {
     std::cout << word << '\n';
@@ -56,5 +76,11 @@ int main() {
   strategy = Gray;
   std::cout << "gray\n";
   Print(length, strategy);
+  std::cout << "gray brackets\n";
+  Print(length, WithBrackets(strategy));
+  std::cout << "gray numbers\n";
+  Print(length, WithNumbers(strategy));
+  std::cout << "gray brackets numbers\n";
+  Print(length, WithNumbers(WithBrackets(strategy)));
   return 0;
 }
