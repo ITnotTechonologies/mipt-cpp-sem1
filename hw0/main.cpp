@@ -67,18 +67,18 @@ void Print(int length, const Strategy& strategy) {
 
 void Demo(int length) {
   Strategy strategy = Binary;
-  std::cout << "binary\n";
+  std::cout << "binary " << length << "\n";
   Print(length, strategy);
   strategy = Gray;
-  std::cout << "gray\n";
+  std::cout << "gray " << length << "\n";
   Print(length, strategy);
-  std::cout << "gray brackets\n";
+  std::cout << "gray " << length << " brackets\n";
   Print(length, WithBrackets(strategy));
-  std::cout << "gray numbers\n";
+  std::cout << "gray " << length << " numbers\n";
   Print(length, WithNumbers(strategy));
-  std::cout << "gray brackets numbers\n";
+  std::cout << "gray " << length << " brackets numbers\n";
   Print(length, WithNumbers(WithBrackets(strategy)));
-  std::cout << "gray numbers brackets\n";
+  std::cout << "gray " << length << " numbers brackets\n";
   Print(length, WithBrackets(WithNumbers(strategy)));
 }
 
