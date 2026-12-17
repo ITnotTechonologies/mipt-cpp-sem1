@@ -1,5 +1,6 @@
 #include <functional>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -64,12 +65,7 @@ void Print(int length, const Strategy& strategy) {
   }
 }
 
-int main() {
-  int length;
-  if (!(std::cin >> length) || length < 1 || length > cMaxLength) {
-    std::cout << "error\n";
-    return 1;
-  }
+void Demo(int length) {
   Strategy strategy = Binary;
   std::cout << "binary\n";
   Print(length, strategy);
@@ -82,5 +78,65 @@ int main() {
   Print(length, WithNumbers(strategy));
   std::cout << "gray brackets numbers\n";
   Print(length, WithNumbers(WithBrackets(strategy)));
+  std::cout << "gray numbers brackets\n";
+  Print(length, WithBrackets(WithNumbers(strategy)));
+}
+
+bool Run(std::istringstream& in, const std::string& command) {
+  std::string word;
+  in >> word;
+  std::istringstream number(word);
+  int length;
+  if (!(number >> length) || !number.eof() || length < 1 || length > cMaxLength) {
+    return false;
+  }
+  std::string option;
+  if (command == "demo") {
+    if (in >> option) {
+      return false;
+    }
+    Demo(length);
+    return true;
+  }
+
+  Strategy strategy;
+  if (command == "binary") {
+    strategy = Binary;
+  } else if (command == "gray") {
+    strategy = Gray;
+  } else {
+    return false;
+  }
+
+  bool brackets = false;
+  bool numbers = false;
+  while (in >> option) {
+    if (option == "brackets" && !brackets) {
+      strategy = WithBrackets(strategy);
+      brackets = true;
+    } else if (option == "numbers" && !numbers) {
+      strategy = WithNumbers(strategy);
+      numbers = true;
+    } else {
+      return false;
+    }
+  }
+  Print(length, strategy);
+  return true;
+}
+
+int main() {
+  std::string input;
+  while (std::getline(std::cin, input)) {
+    std::istringstream in(input);
+    std::string command;
+    in >> command;
+    if (command == "stop" && (in >> std::ws).eof()) {
+      break;
+    }
+    if (!Run(in, command)) {
+      std::cout << "error\n";
+    }
+  }
   return 0;
 }
